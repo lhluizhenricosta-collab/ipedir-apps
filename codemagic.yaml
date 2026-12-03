@@ -157,7 +157,9 @@ workflows:
     <<: *mac
     environment:
       <<: *node
-      xcode: latest
+      # 03/12: Xcode 27 fixo (aviso 90725 da Apple: a partir de abril/2027 só SDK iOS 27).
+      # O "latest" do Codemagic ainda usava o Xcode 26.5.
+      xcode: 27.2
       cocoapods: default
       groups: [firebase_delivery, app_store]
       vars: { APP: ipedir-delivery }
@@ -183,7 +185,9 @@ workflows:
     <<: *mac
     environment:
       <<: *node
-      xcode: latest
+      # 03/12: Xcode 27 fixo (aviso 90725 da Apple: a partir de abril/2027 só SDK iOS 27).
+      # O "latest" do Codemagic ainda usava o Xcode 26.5.
+      xcode: 27.2
       cocoapods: default
       groups: [firebase_entregador, app_store]
       vars: { APP: ipedir-entregador }
@@ -209,7 +213,9 @@ workflows:
     <<: *mac
     environment:
       <<: *node
-      xcode: latest
+      # 03/12: Xcode 27 fixo (aviso 90725 da Apple: a partir de abril/2027 só SDK iOS 27).
+      # O "latest" do Codemagic ainda usava o Xcode 26.5.
+      xcode: 27.2
       cocoapods: default
       groups: [firebase_parceiros, app_store]
       vars: { APP: ipedir-parceiros }

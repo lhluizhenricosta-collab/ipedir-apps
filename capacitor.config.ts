@@ -16,7 +16,9 @@ const config: CapacitorConfig = {
   webDir: 'www',
 
   // O site identifica o app por aqui (resources/js/app-bridge.js no Laravel)
-  appendUserAgent: `iPedirApp/${app.appKey}`,
+  // 03/12: "iPedirFull/1" avisa o site que a casca ocupa a tela toda no iPhone (app-native.js
+  // só coloca as faixas do relógio e da barra de baixo com ela; sem isso sobravam barras dobradas)
+  appendUserAgent: `iPedirApp/${app.appKey} iPedirFull/1`,
 
   server: {
     url: app.url,              // o app abre o site do iPedir / da agência / da loja
