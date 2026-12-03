@@ -104,6 +104,10 @@ definitions:
         sed -i '' -E "s/platform :ios, '1[0-4](\.0)?'/platform :ios, '15.0'/" ios/App/Podfile
         sed -i '' -E 's/IPHONEOS_DEPLOYMENT_TARGET = 1[0-4]\.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
         grep -E "platform :ios" ios/App/Podfile || true
+        # 03/12: o Xcode 27 só aceita iOS 15 ou mais. Os plugins (Capacitor 7, Firebase) vinham com 14.0
+        # e o build falhava ("deployment target 14.0 ... supported 15.0 to 27.2"). Sobe todos para 15.0.
+        perl -0pi -e 's/post_install do \|installer\|\n/post_install do |installer|\n  installer.pods_project.targets.each do |t|\n    t.build_configurations.each do |c|\n      c.build_settings["IPHONEOS_DEPLOYMENT_TARGET"] = "15.0" if c.build_settings["IPHONEOS_DEPLOYMENT_TARGET"].to_f < 15.0\n    end\n  end\n/' ios/App/Podfile
+        grep -q "pods_project.targets" ios/App/Podfile || { echo "Podfile sem post_install para ajustar"; exit 1; }
         ruby scripts/ios-add-files.rb
         npx cap sync ios
         cd ios/App && pod install
@@ -159,8 +163,7 @@ workflows:
     <<: *mac
     environment:
       <<: *node
-      # 03/12: o Xcode 27 exige o ciclo de vida UIScene (Capacitor 8.5+). Com o Capacitor 7
-      # o build falhou. Fica no Xcode 26 até a migração (prazo da Apple: abril/2027, aviso 90725).
+      # 03/12: o "latest" do Codemagic já é o Xcode 27.2 (aviso 90725 da Apple resolvido).
       xcode: latest
       cocoapods: default
       groups: [firebase_delivery, app_store]
@@ -187,8 +190,7 @@ workflows:
     <<: *mac
     environment:
       <<: *node
-      # 03/12: o Xcode 27 exige o ciclo de vida UIScene (Capacitor 8.5+). Com o Capacitor 7
-      # o build falhou. Fica no Xcode 26 até a migração (prazo da Apple: abril/2027, aviso 90725).
+      # 03/12: o "latest" do Codemagic já é o Xcode 27.2 (aviso 90725 da Apple resolvido).
       xcode: latest
       cocoapods: default
       groups: [firebase_entregador, app_store]
@@ -215,8 +217,7 @@ workflows:
     <<: *mac
     environment:
       <<: *node
-      # 03/12: o Xcode 27 exige o ciclo de vida UIScene (Capacitor 8.5+). Com o Capacitor 7
-      # o build falhou. Fica no Xcode 26 até a migração (prazo da Apple: abril/2027, aviso 90725).
+      # 03/12: o "latest" do Codemagic já é o Xcode 27.2 (aviso 90725 da Apple resolvido).
       xcode: latest
       cocoapods: default
       groups: [firebase_parceiros, app_store]
