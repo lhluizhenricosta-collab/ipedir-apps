@@ -87,4 +87,46 @@ writeFileSync(`${dir}/App.entitlements`, `<?xml version="1.0" encoding="UTF-8"?>
 // ---------- som ----------
 copyFileSync('resources/sounds/pedido.wav', `${dir}/pedido.wav`);
 
+// ---------- 03/12: tela cheia garantida ----------
+// O site (app-native.js) cuida do relógio e da barra de baixo. Se o iPhone também afastar o site
+// dessas áreas, ficam barras dobradas. Esta tela confirma o contentInset "never" depois que o
+// Capacitor e os plugins carregam (o arquivo entra no Xcode pelo scripts/ios-add-files.rb).
+writeFileSync(`${dir}/IPedirViewController.swift`, `import UIKit
+import Capacitor
+
+class IPedirViewController: CAPBridgeViewController {
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        telaCheia()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        telaCheia()
+    }
+
+    private func telaCheia() {
+        guard let scroll = webView?.scrollView else { return }
+        if scroll.contentInsetAdjustmentBehavior != .never {
+            scroll.contentInsetAdjustmentBehavior = .never
+        }
+    }
+}
+`);
+const storyboard = `${dir}/Base.lproj/Main.storyboard`;
+if (existsSync(storyboard)) {
+  let sb = readFileSync(storyboard, 'utf8');
+  if (!sb.includes('IPedirViewController')) {
+    sb = sb.replace(
+      /customClass="CAPBridgeViewController" customModule="Capacitor"/,
+      'customClass="IPedirViewController" customModule="App" customModuleProvider="target"'
+    );
+    if (!sb.includes('IPedirViewController')) {
+      console.error('✗ Main.storyboard: não achei o CAPBridgeViewController para trocar');
+      process.exit(1);
+    }
+    writeFileSync(storyboard, sb);
+  }
+}
+
 console.log(`✓ iOS ajustado (${app.appId})${app.driverGps ? ' · GPS em segundo plano' : ''}`);

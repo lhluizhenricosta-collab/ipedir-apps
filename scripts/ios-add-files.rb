@@ -18,6 +18,14 @@ group = project.main_group['App'] || project.main_group
   puts "✓ #{name} adicionado ao projeto"
 end
 
+# 03/12: tela do app que garante a tela cheia (gerada pelo scripts/patch-ios.mjs)
+swift = 'IPedirViewController.swift'
+if File.exist?(File.join('ios/App/App', swift)) && group.files.none? { |f| f.path == swift }
+  ref = group.new_reference(swift)
+  target.source_build_phase.add_file_reference(ref, true)
+  puts "✓ #{swift} adicionado ao projeto"
+end
+
 unless group.files.any? { |f| f.path == 'App.entitlements' }
   group.new_reference('App.entitlements')
 end
