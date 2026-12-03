@@ -124,6 +124,8 @@ definitions:
   ios_artifacts: &ios_artifacts
     - ios/App/build/ios/ipa/*.ipa
     - build/ios/ipa/*.ipa
+    # 03/12: log completo do Xcode (o erro de verdade do "Failed to archive" fica aqui)
+    - /tmp/xcodebuild_logs/*.log
 
   publish_play: &publish_play
     google_play:
@@ -157,9 +159,9 @@ workflows:
     <<: *mac
     environment:
       <<: *node
-      # 03/12: Xcode 27 fixo (aviso 90725 da Apple: a partir de abril/2027 só SDK iOS 27).
-      # O "latest" do Codemagic ainda usava o Xcode 26.5.
-      xcode: 27.2
+      # 03/12: o Xcode 27 exige o ciclo de vida UIScene (Capacitor 8.5+). Com o Capacitor 7
+      # o build falhou. Fica no Xcode 26 até a migração (prazo da Apple: abril/2027, aviso 90725).
+      xcode: latest
       cocoapods: default
       groups: [firebase_delivery, app_store]
       vars: { APP: ipedir-delivery }
@@ -185,9 +187,9 @@ workflows:
     <<: *mac
     environment:
       <<: *node
-      # 03/12: Xcode 27 fixo (aviso 90725 da Apple: a partir de abril/2027 só SDK iOS 27).
-      # O "latest" do Codemagic ainda usava o Xcode 26.5.
-      xcode: 27.2
+      # 03/12: o Xcode 27 exige o ciclo de vida UIScene (Capacitor 8.5+). Com o Capacitor 7
+      # o build falhou. Fica no Xcode 26 até a migração (prazo da Apple: abril/2027, aviso 90725).
+      xcode: latest
       cocoapods: default
       groups: [firebase_entregador, app_store]
       vars: { APP: ipedir-entregador }
@@ -213,9 +215,9 @@ workflows:
     <<: *mac
     environment:
       <<: *node
-      # 03/12: Xcode 27 fixo (aviso 90725 da Apple: a partir de abril/2027 só SDK iOS 27).
-      # O "latest" do Codemagic ainda usava o Xcode 26.5.
-      xcode: 27.2
+      # 03/12: o Xcode 27 exige o ciclo de vida UIScene (Capacitor 8.5+). Com o Capacitor 7
+      # o build falhou. Fica no Xcode 26 até a migração (prazo da Apple: abril/2027, aviso 90725).
+      xcode: latest
       cocoapods: default
       groups: [firebase_parceiros, app_store]
       vars: { APP: ipedir-parceiros }
