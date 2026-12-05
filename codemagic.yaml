@@ -163,8 +163,10 @@ workflows:
     <<: *mac
     environment:
       <<: *node
-      # 03/12: o "latest" do Codemagic já é o Xcode 27.2 (aviso 90725 da Apple resolvido).
-      xcode: latest
+      # 05/12: Xcode 26 FIXO. App feito no Xcode 27 sem o ciclo de vida UIScene NÃO ABRE no iPhone
+      # (a 1.0.2 fechava ao abrir). Só voltar para o 27 depois de migrar para Capacitor 8.5+ (UIScene).
+      # Prazo da Apple para o Xcode 27: abril/2027 (aviso 90725).
+      xcode: 26.5
       cocoapods: default
       groups: [firebase_delivery, app_store]
       vars: { APP: ipedir-delivery }
@@ -190,8 +192,10 @@ workflows:
     <<: *mac
     environment:
       <<: *node
-      # 03/12: o "latest" do Codemagic já é o Xcode 27.2 (aviso 90725 da Apple resolvido).
-      xcode: latest
+      # 05/12: Xcode 26 FIXO. App feito no Xcode 27 sem o ciclo de vida UIScene NÃO ABRE no iPhone
+      # (a 1.0.2 fechava ao abrir). Só voltar para o 27 depois de migrar para Capacitor 8.5+ (UIScene).
+      # Prazo da Apple para o Xcode 27: abril/2027 (aviso 90725).
+      xcode: 26.5
       cocoapods: default
       groups: [firebase_entregador, app_store]
       vars: { APP: ipedir-entregador }
@@ -217,8 +221,10 @@ workflows:
     <<: *mac
     environment:
       <<: *node
-      # 03/12: o "latest" do Codemagic já é o Xcode 27.2 (aviso 90725 da Apple resolvido).
-      xcode: latest
+      # 05/12: Xcode 26 FIXO. App feito no Xcode 27 sem o ciclo de vida UIScene NÃO ABRE no iPhone
+      # (a 1.0.2 fechava ao abrir). Só voltar para o 27 depois de migrar para Capacitor 8.5+ (UIScene).
+      # Prazo da Apple para o Xcode 27: abril/2027 (aviso 90725).
+      xcode: 26.5
       cocoapods: default
       groups: [firebase_parceiros, app_store]
       vars: { APP: ipedir-parceiros }
