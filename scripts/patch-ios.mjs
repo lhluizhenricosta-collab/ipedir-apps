@@ -6,7 +6,8 @@
  *  - App.entitlements: push em produção
  * (Os arquivos GoogleService-Info.plist e pedido.wav entram no projeto pelo scripts/ios-add-files.rb)
  */
-import { readFileSync, writeFileSync, existsSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, copyFileSync, readdirSync } from 'node:fs';
+import { deflateSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 
 const app = JSON.parse(readFileSync('app.config.json', 'utf8'));
@@ -86,6 +87,48 @@ writeFileSync(`${dir}/App.entitlements`, `<?xml version="1.0" encoding="UTF-8"?>
 
 // ---------- som ----------
 copyFileSync('resources/sounds/pedido.wav', `${dir}/pedido.wav`);
+
+// ---------- 07/12: tela fixa de abertura só na cor do app ----------
+// A animação do "i" (site, app-native.js) começa do fundo liso. Troca as imagens Splash geradas
+// pelo capacitor-assets (ícone no meio) por uma imagem lisa na cor de fundo do app.
+function solidPng(hex, size = 64) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const crcTable = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc = (buf) => {
+    let c = 0xffffffff;
+    for (const x of buf) c = crcTable[(c ^ x) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type, data) => {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+    const td = Buffer.concat([Buffer.from(type), data]);
+    const c = Buffer.alloc(4); c.writeUInt32BE(crc(td));
+    return Buffer.concat([len, td, c]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(size, 0); ihdr.writeUInt32BE(size, 4);
+  ihdr[8] = 8; ihdr[9] = 2; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
+  const row = Buffer.alloc(1 + size * 3);
+  for (let x = 0; x < size; x++) { row[1 + x * 3] = r; row[2 + x * 3] = g; row[3 + x * 3] = b; }
+  const raw = Buffer.concat(Array.from({ length: size }, () => row));
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+const splashSet = `${dir}/Assets.xcassets/Splash.imageset`;
+if (existsSync(splashSet)) {
+  const pngs = readdirSync(splashSet).filter((f) => f.toLowerCase().endsWith('.png'));
+  const img = solidPng(app.background || '#ffffff');
+  for (const f of pngs) writeFileSync(`${splashSet}/${f}`, img);
+  console.log(`✓ abertura lisa na cor ${app.background} (${pngs.length} imagens)`);
+} else {
+  console.log('! Splash.imageset não encontrado: abertura fica como o capacitor-assets gerou');
+}
 
 // ---------- 03/12: tela cheia garantida ----------
 // O site (app-native.js) cuida do relógio e da barra de baixo. Se o iPhone também afastar o site
