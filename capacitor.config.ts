@@ -46,8 +46,12 @@ const config: CapacitorConfig = {
     FirebaseMessaging: {
       presentationOptions: ['alert', 'badge', 'sound'],
     },
+    // 07/12: no iPhone a tela fixa fica até o site começar a animação do "i" (o site esconde
+    // com SplashScreen.hide). 4 s é só o limite, se o site não carregar. O Android usa os
+    // valores do scripts/android-visual.mjs (não mudou).
     SplashScreen: {
-      launchShowDuration: 900,
+      launchShowDuration: 4000,
+      launchAutoHide: true,
       backgroundColor: app.background,
       showSpinner: false,
     },
