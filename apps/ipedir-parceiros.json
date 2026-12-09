@@ -3,12 +3,12 @@
   "name": "iPedir Parceiros",
   "appId": "br.com.ipedir.parceiros",
   "iosBundleId": "br.com.ipedir.parceiros",
-  "url": "https://ipedir.ipedir.com/login",
-  "hosts": ["ipedir.ipedir.com"],
+  "url": "https://ipedir.com.br/login",
+  "hosts": ["ipedir.com.br", "www.ipedir.com.br", "ipedir.ipedir.com"],
   "color": "#242525",
   "background": "#009838",
   "icon": "apps/icons/ipedir-parceiros.png",
   "platforms": "both",
   "driverGps": false,
-  "version": "1.0.4"
+  "version": "1.0.5"
 }
